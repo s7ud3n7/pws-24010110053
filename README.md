@@ -1,59 +1,75 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# REST API Wilayah — Province, City, District
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Nama: M. Tomi Hidayat Akbar  
+NIM: 24010110053  
+Mata Kuliah: PWS Tugas 1 & 2
 
-## About Laravel
+## Perhitungan Nomor Provinsi
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+Dua digit terakhir NIM: `53`
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+```
+nomor provinsi = (53 mod 38) + 1 = 15 + 1 = 16
+```
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+Provinsi ke-16 = **Banten**, dengan kode wilayah Kemendagri `36`.
 
-## Learning Laravel
+## Isi Seeder
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+| Tabel | Jumlah | Keterangan |
+|---|---|---|
+| `provinces` | 3 | NTB, NTT (praktikum) dan BANTEN (provinsi tugas) |
+| `cities` | 8 | seluruh kabupaten/kota Provinsi Banten |
+| `districts` | 16 | 2 kecamatan untuk setiap kota |
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+## Menjalankan Proyek
 
-## Laravel Sponsors
+```bash
+composer install
+cp .env.example .env
+php artisan key:generate
+php artisan migrate:fresh --seed
+php artisan serve
+```
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+Sesuaikan `DB_CONNECTION`, `DB_DATABASE`, `DB_USERNAME`, dan `DB_PASSWORD` di `.env`
+dengan MySQL lokal (database `webservice-laravel`).
 
-### Premium Partners
+## Daftar Endpoint
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+Semua URL diawali `/api` dan dikirim dengan header `Accept: application/json`.
 
-## Contributing
+### Province
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+| Method | URL | Status |
+|---|---|---|
+| GET | `/api/provinces` | 200 |
+| POST | `/api/provinces` | 201 / 422 |
+| GET | `/api/provinces/{province}` | 200 / 404 |
+| PUT | `/api/provinces/{province}` | 200 / 422 |
+| PATCH | `/api/provinces/{province}` | 200 / 422 |
+| DELETE | `/api/provinces/{province}` | 204 / 409 |
+| GET | `/api/provinces/{province}/cities` | 200 / 404 |
 
-## Code of Conduct
+### City
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+| Method | URL | Status |
+|---|---|---|
+| GET | `/api/cities` | 200 |
+| POST | `/api/cities` | 201 / 422 |
+| GET | `/api/cities/{city}` | 200 / 404 |
+| PUT | `/api/cities/{city}` | 200 / 422 |
+| PATCH | `/api/cities/{city}` | 200 / 422 |
+| DELETE | `/api/cities/{city}` | 204 / 409 |
+| GET | `/api/cities/{city}/districts` | 200 / 404 |
 
-## Security Vulnerabilities
+### District
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+| Method | URL | Status |
+|---|---|---|
+| GET | `/api/districts` | 200 |
+| POST | `/api/districts` | 201 / 422 |
+| GET | `/api/districts/{district}` | 200 / 404 |
+| PUT | `/api/districts/{district}` | 200 / 422 |
+| PATCH | `/api/districts/{district}` | 200 / 422 |
+| DELETE | `/api/districts/{district}` | 204 |
