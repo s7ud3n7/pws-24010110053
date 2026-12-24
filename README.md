@@ -73,3 +73,87 @@ Semua URL diawali `/api` dan dikirim dengan header `Accept: application/json`.
 | PUT | `/api/districts/{district}` | 200 / 422 |
 | PATCH | `/api/districts/{district}` | 200 / 422 |
 | DELETE | `/api/districts/{district}` | 204 |
+
+## Tugas 3 — JWT dan Hak Akses
+
+### Akun uji
+
+| Email | Password | role |
+|---|---|---|
+| admin@example.com | admin123 | admin |
+| operator@example.com | operator123 | operator |
+| user@example.com | user123 | user |
+
+### Tabel hak akses
+
+| Endpoint | Tanpa token | user | operator | admin |
+|---|---|---|---|---|
+| GET semua endpoint provinces, cities, districts | 401 | 200 | 200 | 200 |
+| POST, PUT, PATCH, DELETE /api/provinces | 401 | 403 | 403 | ✓ |
+| POST, PUT, PATCH, DELETE /api/cities dan /api/districts | 401 | 403 | ✓ | ✓ |
+| POST /api/cities/{id}/restore dan /api/districts/{id}/restore | 401 | 403 | 403 | ✓ |
+
+### Gate
+
+| Gate | Boleh untuk | Dipakai di |
+|---|---|---|
+| manage-provinces | admin | POST, PUT, PATCH, DELETE provinces |
+| manage-regions | admin dan operator | POST, PUT, PATCH, DELETE cities dan districts |
+| restore-regions | admin | POST restore cities dan districts |
+
+### Endpoint restore
+
+| Method | URL | Status |
+|---|---|---|
+| POST | `/api/cities/{id}/restore` | 200 / 401 / 403 / 404 / 409 |
+| POST | `/api/districts/{id}/restore` | 200 / 401 / 403 / 404 / 409 |
+
+### Contoh respons restore
+
+Berhasil — `POST /api/cities/18/restore` dengan token admin (200):
+
+```json
+{
+    "data": {
+        "id": 18,
+        "province_id": 6,
+        "code": "99.99",
+        "name": "Kota Uji",
+        "province": {
+            "id": 6,
+            "code": "T3X",
+            "name": "Provinsi Contoh",
+            "created_at": "2026-12-24T02:14:04.000000Z",
+            "updated_at": "2026-12-24T02:14:04.000000Z"
+        },
+        "created_at": "2026-12-24T02:14:04.000000Z",
+        "updated_at": "2026-12-24T02:14:05.000000Z"
+    }
+}
+```
+
+Ditolak karena provinsinya sudah dihapus — `POST /api/cities/18/restore` dengan token admin (409):
+
+```json
+{
+    "message": "Province is deleted."
+}
+```
+
+Ditolak untuk operator — `POST /api/cities/{id}/restore` dengan token operator (403):
+
+```json
+{
+    "message": "This action is unauthorized."
+}
+```
+
+Data yang tidak ada atau masih aktif dibalas 404:
+
+```json
+{
+    "message": "Data not found."
+}
+```
+
+District mengikuti pola yang sama; bila kotanya sudah dihapus, pesannya `City is deleted.` (409).
